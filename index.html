@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scale, Triad & Chord Reference</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & HIGH-CONTRAST DARK THEME
+       ========================================================================== */
+    :root {
+      --bg-base: #0b0e14;
+      --bg-surface: #131822;
+      --bg-elevated: #1a2130;
+      --bg-hover: #222b3e;
+      --border-subtle: #263042;
+      --border-strong: #37455e;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-root: #f59e0b;        /* Amber/Gold for Root notes */
+      --accent-root-bg: rgba(245, 158, 11, 0.16);
+      --accent-scale: #38bdf8;       /* Sky Cyan for Scale tones */
+      --accent-scale-bg: rgba(56, 189, 248, 0.14);
+      --accent-triad: #a855f7;       /* Purple highlight when inspecting a triad */
+
+      /* Quality Badge Colors */
+      --qual-maj: #10b981;
+      --qual-maj-bg: rgba(16, 185, 129, 0.14);
+      --qual-min: #38bdf8;
+      --qual-min-bg: rgba(56, 189, 248, 0.14);
+      --qual-dim: #f43f5e;
+      --qual-dim-bg: rgba(244, 63, 94, 0.14);
+      --qual-aug: #eab308;
+      --qual-aug-bg: rgba(234, 179, 8, 0.14);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 1.25rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ==========================================================================
+       HEADER & NATURAL LANGUAGE SEARCH BAR
+       ========================================================================== */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1 1 320px;
+      max-width: 460px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 1rem;
+      padding: 0.7rem 1rem 0.7rem 2.5rem;
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-root);
+      box-shadow: 0 0 0 3px var(--accent-root-bg);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 1rem;
+    }
+
+    .search-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .search-hint code {
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       CONTROL PANEL (ROOT NOTE + SHARP/FLAT TOGGLE + SCALE SELECTOR)
+       ========================================================================== */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem;
+    }
+
+    .controls-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .control-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .accidental-toggle {
+      display: inline-flex;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .accidental-toggle button {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .accidental-toggle button.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .note-buttons {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+
+    @media (max-width: 680px) {
+      .note-buttons {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    .note-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.55rem 0.25rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .note-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .note-btn.active {
+      background: var(--accent-root);
+      color: #0b0e14;
+      border-color: var(--accent-root);
+      font-weight: 700;
+    }
+
+    .scale-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .scale-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .scale-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .scale-btn.active {
+      background: var(--accent-scale-bg);
+      color: var(--accent-scale);
+      border-color: var(--accent-scale);
+    }
+
+    /* ==========================================================================
+       SCALE READOUT BANNER (NOTES + INTERVALS + STEP FORMULA)
+       ========================================================================== */
+    .scale-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .scale-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .scale-formula {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      background: var(--bg-base);
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .scale-notes-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .note-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .note-chip.is-root {
+      border-color: var(--accent-root);
+      background: var(--accent-root-bg);
+    }
+
+    .note-chip .degree-tag {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    .note-chip.is-root .degree-tag {
+      color: var(--accent-root);
+      font-weight: 700;
+    }
+
+    .note-chip .note-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .note-chip.is-root .note-name {
+      color: var(--accent-root);
+    }
+
+    /* ==========================================================================
+       INTERACTIVE GUITAR FRETBOARD (6-STRING STANDARD TUNING E A D G B E)
+       ========================================================================== */
+    .fretboard-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .fretboard-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-root { background: var(--accent-root); }
+    .dot-scale { background: var(--accent-scale); }
+    .dot-triad { background: var(--accent-triad); }
+
+    .clear-triad-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .clear-triad-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .fretboard-scroll {
+      overflow-x: auto;
+      padding-bottom: 0.4rem;
+    }
+
+    .fretboard {
+      min-width: 740px;
+      background: #14110f;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.6rem 0.55rem 0.6rem;
+      user-select: none;
+    }
+
+    .fb-row {
+      display: grid;
+      grid-template-columns: 44px repeat(12, 1fr);
+      align-items: center;
+      position: relative;
+      height: 34px;
+    }
+
+    /* String wire line across frets 1-12 */
+    .fb-row::after {
+      content: "";
+      position: absolute;
+      left: 44px;
+      right: 0;
+      top: 50%;
+      height: var(--string-gauge, 1.5px);
+      background: #6b7280;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .fb-cell {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      border-right: 2px solid #3f3a36;
+    }
+
+    /* Nut divider after fret 0 */
+    .fb-cell.nut-cell {
+      border-right: 4px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .fb-note {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.73rem;
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .fb-note.is-root {
+      background: var(--accent-root);
+      color: #0b0e14;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+    }
+
+    .fb-note.is-scale {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--accent-scale);
+      color: var(--text-primary);
+    }
+
+    .fb-note.is-triad-tone {
+      background: var(--accent-triad);
+      border: 1.5px solid #e9d5ff;
+      color: #ffffff;
+      transform: scale(1.08);
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+    }
+
+    .fb-note.is-triad-root {
+      background: var(--accent-root);
+      border: 2px solid #ffffff;
+      color: #0b0e14;
+      transform: scale(1.12);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.75);
+    }
+
+    .fb-note.dimmed {
+      opacity: 0.22;
+    }
+
+    .fb-fret-numbers {
+      display: grid;
+      grid-template-columns: 44px repeat(12, 1fr);
+      margin-top: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .fb-fret-numbers span.inlay {
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       CHORD & TRIAD TABLE
+       ========================================================================== */
+    .table-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .table-header-bar h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .table-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    td {
+      padding: 0.72rem 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.92rem;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    tbody tr.selected-row {
+      background: rgba(168, 85, 247, 0.16);
+      outline: 1px solid var(--accent-triad);
+    }
+
+    .roman-cell {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .chord-name-cell {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .triad-notes-cell {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .power-chord-cell {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-major { background: var(--qual-maj-bg); color: var(--qual-maj); }
+    .badge-minor { background: var(--qual-min-bg); color: var(--qual-min); }
+    .badge-diminished { background: var(--qual-dim-bg); color: var(--qual-dim); }
+    .badge-augmented { background: var(--qual-aug-bg); color: var(--qual-aug); }
+    .badge-power { background: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border-strong); }
+
+    /* ==========================================================================
+       COMMON CHORD PROGRESSIONS
+       ========================================================================== */
+    .prog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .prog-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .prog-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .prog-roman {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent-scale);
+    }
+
+    .prog-chords {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER & TEXT SEARCH -->
+    <header>
+      <div class="brand">
+        <h1>🎸 Scale, Triad &amp; Chord Reference</h1>
+        <p>Type any key or click below to map scales, triads, power chords, and fretboard shapes.</p>
+      </div>
+      <div class="search-wrapper">
+        <span class="search-icon">⌕</span>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Try 'A minor', 'G mixolydian', 'F lydian', 'E phrygian'..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div class="search-hint">
+          Examples: <code>A minor</code> · <code>F lydian</code> · <code>G mixolydian</code> · <code>E phrygian</code> · <code>D dorian</code> · <code>B locrian</code>
+        </div>
+      </div>
+    </header>
+
+    <!-- ROOT NOTE & SCALE TYPE SELECTORS -->
+    <section class="card controls-grid" aria-label="Scale Controls">
+      <div class="control-row">
+        <span class="control-label">1. Root Note</span>
+        <div class="accidental-toggle" role="group" aria-label="Accidental spelling">
+          <button type="button" id="btnSharps" class="active">Sharps (♯)</button>
+          <button type="button" id="btnFlats">Flats (♭)</button>
+        </div>
+      </div>
+      <div class="note-buttons" id="noteButtons"></div>
+
+      <div class="control-row" style="margin-top: 0.25rem;">
+        <span class="control-label">2. Scale / Mode</span>
+      </div>
+      <div class="scale-pills" id="scaleButtons"></div>
+    </section>
+
+    <!-- ACTIVE SCALE NOTES & INTERVALS -->
+    <section class="card" aria-label="Scale Notes">
+      <div class="scale-header">
+        <div class="scale-title" id="scaleTitle">A Natural Minor</div>
+        <div class="scale-formula" id="scaleFormula">Steps: W - H - W - W - H - W - W</div>
+      </div>
+      <div class="scale-notes-row" id="scaleNotesRow"></div>
+    </section>
+
+    <!-- INTERACTIVE 6-STRING GUITAR FRETBOARD -->
+    <section class="card" aria-label="Guitar Fretboard">
+      <div class="fretboard-header">
+        <div class="fretboard-title">
+          <span>6-String Fretboard (Standard E A D G B E)</span>
+          <span id="triadInspectLabel" style="font-size:0.82rem; color: var(--accent-triad); font-weight:600;"></span>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><i class="dot dot-root"></i> Root</span>
+          <span class="legend-item"><i class="dot dot-scale"></i> Scale Tone</span>
+          <span class="legend-item" id="triadLegend" style="display:none;"><i class="dot dot-triad"></i> Selected Triad</span>
+          <button type="button" id="clearTriadBtn" class="clear-triad-btn" style="display:none;">Show Full Scale</button>
+        </div>
+      </div>
+      <div class="fretboard-scroll">
+        <div class="fretboard" id="fretboard"></div>
+      </div>
+    </section>
+
+    <!-- 7-ROW DIATONIC CHORD & TRIAD TABLE -->
+    <section class="card" aria-label="Chords and Triads">
+      <div class="table-header-bar">
+        <h2>Built-In Triads &amp; Chords</h2>
+        <span class="table-sub">Click any row to isolate that triad's notes on the fretboard</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Degree</th>
+              <th>Root</th>
+              <th>Triad (1 - 3 - 5)</th>
+              <th>Chord Name</th>
+              <th>Quality</th>
+              <th>Power Chord (1 - 5)</th>
+            </tr>
+          </thead>
+          <tbody id="chordTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- COMMON CHORD PROGRESSIONS -->
+    <section class="card" aria-label="Common Chord Progressions">
+      <h2 style="font-size: 1.05rem; font-weight: 700;">Common Chord Progressions in <span id="progKeyTitle">A Natural Minor</span></h2>
+      <div class="prog-grid" id="progressionsGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       MUSIC THEORY DATA & DEFINITIONS
+       ========================================================================== */
+    const NOTES_SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const NOTES_FLAT  = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+
+    // Map text aliases to semitone index (0 = C ... 11 = B)
+    const NOTE_ALIASES = {
+      "c": 0, "b#": 0,
+      "c#": 1, "db": 1,
+      "d": 2,
+      "d#": 3, "eb": 3,
+      "e": 4, "fb": 4,
+      "f": 5, "e#": 5,
+      "f#": 6, "gb": 6,
+      "g": 7,
+      "g#": 8, "ab": 8,
+      "a": 9,
+      "a#": 10, "bb": 10,
+      "b": 11, "cb": 11
+    };
+
+    // Standard Guitar Tuning from high string (1st = E4) to low string (6th = E2)
+    const STRING_TUNING = [
+      { label: "e", semitone: 4, gauge: "1px" },
+      { label: "B", semitone: 11, gauge: "1.3px" },
+      { label: "G", semitone: 7, gauge: "1.6px" },
+      { label: "D", semitone: 2, gauge: "2px" },
+      { label: "A", semitone: 9, gauge: "2.4px" },
+      { label: "E", semitone: 4, gauge: "2.8px" }
+    ];
+
+    const INLAY_FRETS = new Set([3, 5, 7, 9, 12]);
+
+    // Scale templates: semitone offsets from root, interval labels, step formula, and progressions
+    const SCALES = {
+      major: {
+        name: "Ionian (Major)",
+        aliases: ["major", "maj", "ionian", "ionian (major)"],
+        intervals: [0, 2, 4, 5, 7, 9, 11],
+        degrees: ["1", "2", "3", "4", "5", "6", "7"],
+        steps: "W - W - H - W - W - W - H",
+        progressions: [
+          { label: "Classic Pop / Rock", indices: [0, 4, 5, 3] },
+          { label: "50s / Doo-Wop", indices: [0, 5, 3, 4] },
+          { label: "Anthem / Driving", indices: [0, 3, 5, 4] },
+          { label: "Two-Chord Groove", indices: [0, 3] }
+        ]
+      },
+      dorian: {
+        name: "Dorian",
+        aliases: ["dorian", "dor"],
+        intervals: [0, 2, 3, 5, 7, 9, 10],
+        degrees: ["1", "2", "b3", "4", "5", "6", "b7"],
+        steps: "W - H - W - W - W - H - W",
+        progressions: [
+          { label: "Santana / Funk Vamp", indices: [0, 3] },
+          { label: "Soulful Rock", indices: [0, 6, 3, 0] },
+          { label: "Modal Groove", indices: [0, 1, 3, 0] },
+          { label: "Celtic / Folk Rock", indices: [0, 6, 0, 3] }
+        ]
+      },
+      phrygian: {
+        name: "Phrygian",
+        aliases: ["phrygian", "phryg"],
+        intervals: [0, 1, 3, 5, 7, 8, 10],
+        degrees: ["1", "b2", "b3", "4", "5", "b6", "b7"],
+        steps: "H - W - W - W - H - W - W",
+        progressions: [
+          { label: "Heavy Metal / Thrash Riff", indices: [0, 1, 0] },
+          { label: "Dark Tension Vamp", indices: [0, 1, 6, 0] },
+          { label: "Doom / Chug Cadence", indices: [0, 6, 1, 0] },
+          { label: "Modal Descent", indices: [0, 6, 5, 1] }
+        ]
+      },
+      lydian: {
+        name: "Lydian",
+        aliases: ["lydian", "lyd"],
+        intervals: [0, 2, 4, 6, 7, 9, 11],
+        degrees: ["1", "2", "3", "#4", "5", "6", "7"],
+        steps: "W - W - W - H - W - W - H",
+        progressions: [
+          { label: "Dreamy / Cinematic Float", indices: [0, 1, 0] },
+          { label: "Satriani / Vai Solo Vamp", indices: [0, 1, 6, 0] },
+          { label: "Bright Lift", indices: [0, 4, 1, 0] },
+          { label: "Ethereal Cadence", indices: [0, 1, 4, 0] }
+        ]
+      },
+      mixolydian: {
+        name: "Mixolydian",
+        aliases: ["mixolydian", "mixo", "mixolydian dominant"],
+        intervals: [0, 2, 4, 5, 7, 9, 10],
+        degrees: ["1", "2", "3", "4", "5", "6", "b7"],
+        steps: "W - W - H - W - W - H - W",
+        progressions: [
+          { label: "Classic Rock / AC/DC Vamp", indices: [0, 6, 3, 0] },
+          { label: "Sweet Home Groove", indices: [6, 3, 0] },
+          { label: "Southern / Blues Rock", indices: [0, 3, 6, 3] },
+          { label: "Two-Chord Jam", indices: [0, 6] }
+        ]
+      },
+      natural_minor: {
+        name: "Aeolian (Natural Minor)",
+        aliases: ["minor", "min", "m", "natural minor", "aeolian", "aeolian (natural minor)"],
+        intervals: [0, 2, 3, 5, 7, 8, 10],
+        degrees: ["1", "2", "b3", "4", "5", "b6", "b7"],
+        steps: "W - H - W - W - H - W - W",
+        progressions: [
+          { label: "Epic Rock / Metal", indices: [0, 5, 6, 0] },
+          { label: "Dark Ballad", indices: [0, 5, 2, 6] },
+          { label: "Classic Minor Riff", indices: [0, 3, 4, 0] },
+          { label: "Andalusian Descent", indices: [0, 6, 5, 4] }
+        ]
+      },
+      locrian: {
+        name: "Locrian",
+        aliases: ["locrian", "loc"],
+        intervals: [0, 1, 3, 5, 6, 8, 10],
+        degrees: ["1", "b2", "b3", "4", "b5", "b6", "b7"],
+        steps: "H - W - W - H - W - W - W",
+        progressions: [
+          { label: "Extreme Metal / Dissonant Riff", indices: [0, 1, 0] },
+          { label: "Tritone Tension Vamp", indices: [0, 4, 1, 0] },
+          { label: "Unstable Descent", indices: [0, 6, 5, 1] },
+          { label: "Dark Pedal Riff", indices: [0, 1, 3, 0] }
+        ]
+      },
+      harmonic_minor: {
+        name: "Harmonic Minor",
+        aliases: ["harmonic minor", "harm minor", "harmonic"],
+        intervals: [0, 2, 3, 5, 7, 8, 11],
+        degrees: ["1", "2", "b3", "4", "5", "b6", "7"],
+        steps: "W - H - W - W - H - 1½ - H",
+        progressions: [
+          { label: "Neoclassical / Metal", indices: [0, 3, 4, 0] },
+          { label: "Dramatic Tension", indices: [0, 5, 4, 0] },
+          { label: "Dark Vamps", indices: [0, 4, 5, 4] },
+          { label: "Diminished Turnaround", indices: [0, 3, 6, 0] }
+        ]
+      },
+      phrygian_dominant: {
+        name: "Phrygian Dominant",
+        aliases: ["phrygian dominant", "phrygian dom", "spanish phrygian", "freygish"],
+        intervals: [0, 1, 4, 5, 7, 8, 10],
+        degrees: ["1", "b2", "3", "4", "5", "b6", "b7"],
+        steps: "H - 1½ - H - W - H - W - W",
+        progressions: [
+          { label: "Flamenco / Heavy Metal", indices: [0, 1, 0] },
+          { label: "Middle Eastern Riff", indices: [0, 1, 6, 5] },
+          { label: "Thrash / Chug Vamp", indices: [0, 1, 3, 1] },
+          { label: "Tension Cadence", indices: [0, 5, 1, 0] }
+        ]
+      },
+      pentatonic_minor: {
+        name: "Pentatonic Minor",
+        aliases: ["pentatonic minor", "minor pentatonic", "pentatonic", "pent"],
+        intervals: [0, 3, 5, 7, 10],
+        degrees: ["1", "b3", "4", "5", "b7"],
+        steps: "1½ - W - W - 1½ - W",
+        progressions: [
+          { label: "Blues / Hard Rock I-IV-V", indices: [0, 2, 3] },
+          { label: "Classic Riff Vamp", indices: [0, 4, 0] },
+          { label: "Southern Rock", indices: [0, 1, 2, 0] },
+          { label: "Power Riff Box", indices: [0, 3, 2, 0] }
+        ]
+      }
+    };
+
+    /* ==========================================================================
+       APPLICATION STATE
+       ========================================================================== */
+    const state = {
+      rootIndex: 9,              // Default: A (9)
+      scaleKey: "natural_minor", // Default: Natural Minor
+      useFlats: false,
+      selectedChordRow: null     // Index of chord row clicked to highlight triad on fretboard
+    };
+
+    /* ==========================================================================
+       CORE MUSIC THEORY ENGINE
+       ========================================================================== */
+    function getNoteName(semitoneIndex) {
+      const idx = ((semitoneIndex % 12) + 12) % 12;
+      return state.useFlats ? NOTES_FLAT[idx] : NOTES_SHARP[idx];
+    }
+
+    function buildScaleData() {
+      const scaleDef = SCALES[state.scaleKey];
+      const notes = scaleDef.intervals.map((offset, i) => {
+        const semitone = (state.rootIndex + offset) % 12;
+        return {
+          semitone,
+          name: getNoteName(semitone),
+          degree: scaleDef.degrees[i],
+          isRoot: i === 0
+        };
+      });
+
+      // Build diatonic chords by stacking 1 - 3 - 5 within the scale
+      const len = notes.length;
+      const chords = notes.map((rootNote, idx) => {
+        const thirdNote = notes[(idx + 2) % len];
+        const fifthNote = notes[(idx + 4) % len];
+
+        const thirdInterval = (thirdNote.semitone - rootNote.semitone + 12) % 12;
+        const fifthInterval = (fifthNote.semitone - rootNote.semitone + 12) % 12;
+
+        let quality = "Major";
+        let suffix = "";
+        let roman = ["I", "II", "III", "IV", "V", "VI", "VII"][idx] || `${idx + 1}`;
+        let badgeClass = "badge-major";
+
+        if (thirdInterval === 4 && fifthInterval === 7) {
+          quality = "Major";
+          suffix = "";
+          roman = roman.toUpperCase();
+          badgeClass = "badge-major";
+        } else if (thirdInterval === 3 && fifthInterval === 7) {
+          quality = "Minor";
+          suffix = "m";
+          roman = roman.toLowerCase();
+          badgeClass = "badge-minor";
+        } else if (thirdInterval === 3 && fifthInterval === 6) {
+          quality = "Diminished";
+          suffix = "dim";
+          roman = roman.toLowerCase() + "°";
+          badgeClass = "badge-diminished";
+        } else if (thirdInterval === 4 && fifthInterval === 8) {
+          quality = "Augmented";
+          suffix = "aug";
+          roman = roman.toUpperCase() + "+";
+          badgeClass = "badge-augmented";
+        } else {
+          // For 5-note Pentatonic scales where stacked thirds wrap wider
+          quality = fifthInterval === 7 ? "Power / Sus" : "Modal";
+          suffix = fifthInterval === 7 ? "5" : "";
+          badgeClass = "badge-power";
+        }
+
+        // True fifth (7 semitones above chord root) for Power Chord (1 - 5)
+        const powerFifthSemitone = (rootNote.semitone + 7) % 12;
+
+        return {
+          degreeIndex: idx,
+          roman,
+          rootName: rootNote.name,
+          rootSemitone: rootNote.semitone,
+          triadNotes: [rootNote.name, thirdNote.name, fifthNote.name],
+          triadSemitones: new Set([rootNote.semitone, thirdNote.semitone, fifthNote.semitone]),
+          chordName: `${rootNote.name}${suffix}`,
+          quality,
+          badgeClass,
+          powerChord: `${rootNote.name}5 (${rootNote.name} - ${getNoteName(powerFifthSemitone)})`
+        };
+      });
+
+      return { scaleDef, notes, chords };
+    }
+
+    /* ==========================================================================
+       NATURAL LANGUAGE QUERY PARSER (e.g., "A minor", "F# harmonic minor")
+       ========================================================================== */
+    function parseSearchQuery(raw) {
+      const cleaned = raw.trim().toLowerCase().replace(/\s+/g, " ");
+      if (!cleaned) return false;
+
+      // Match leading root note (e.g. f#, bb, c, a)
+      const match = cleaned.match(/^([a-g][#b]?)(?:\s+(.*))?$/i);
+      if (!match) return false;
+
+      const rootToken = match[1].toLowerCase();
+      const remainder = (match[2] || "").trim();
+
+      if (!(rootToken in NOTE_ALIASES)) return false;
+
+      const newRoot = NOTE_ALIASES[rootToken];
+      const autoFlats = rootToken.endsWith("b") && rootToken !== "b";
+
+      let matchedScaleKey = null;
+      if (!remainder) {
+        matchedScaleKey = state.scaleKey;
+      } else {
+        // Check longest alias match first so "harmonic minor" beats "minor"
+        let bestAliasLen = 0;
+        for (const [key, def] of Object.entries(SCALES)) {
+          for (const alias of def.aliases) {
+            if (remainder === alias || remainder.startsWith(alias) || alias.startsWith(remainder)) {
+              if (alias.length > bestAliasLen) {
+                bestAliasLen = alias.length;
+                matchedScaleKey = key;
+              }
+            }
+          }
+        }
+      }
+
+      if (!matchedScaleKey) return false;
+
+      state.rootIndex = newRoot;
+      state.scaleKey = matchedScaleKey;
+      if (rootToken.endsWith("b") && rootToken !== "b") state.useFlats = true;
+      if (rootToken.endsWith("#")) state.useFlats = false;
+      state.selectedChordRow = null;
+      renderAll();
+      return true;
+    }
+
+    /* ==========================================================================
+       UI RENDERING FUNCTIONS
+       ========================================================================== */
+    function renderControls() {
+      // Accidental buttons
+      document.getElementById("btnSharps").classList.toggle("active", !state.useFlats);
+      document.getElementById("btnFlats").classList.toggle("active", state.useFlats);
+
+      // 12 Root Note Buttons
+      const noteContainer = document.getElementById("noteButtons");
+      noteContainer.innerHTML = "";
+      for (let i = 0; i < 12; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "note-btn" + (state.rootIndex === i ? " active" : "");
+        btn.textContent = getNoteName(i);
+        btn.addEventListener("click", () => {
+          state.rootIndex = i;
+          state.selectedChordRow = null;
+          syncSearchPlaceholder();
+          renderAll();
+        });
+        noteContainer.appendChild(btn);
+      }
+
+      // Scale Type Pills
+      const scaleContainer = document.getElementById("scaleButtons");
+      scaleContainer.innerHTML = "";
+      for (const [key, def] of Object.entries(SCALES)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "scale-btn" + (state.scaleKey === key ? " active" : "");
+        btn.textContent = def.name;
+        btn.addEventListener("click", () => {
+          state.scaleKey = key;
+          state.selectedChordRow = null;
+          syncSearchPlaceholder();
+          renderAll();
+        });
+        scaleContainer.appendChild(btn);
+      }
+    }
+
+    function syncSearchPlaceholder() {
+      const input = document.getElementById("searchInput");
+      if (document.activeElement !== input) {
+        input.value = `${getNoteName(state.rootIndex)} ${SCALES[state.scaleKey].name}`;
+      }
+    }
+
+    function renderScaleReadout(scaleDef, notes) {
+      const fullTitle = `${getNoteName(state.rootIndex)} ${scaleDef.name}`;
+      document.getElementById("scaleTitle").textContent = fullTitle;
+      document.getElementById("progKeyTitle").textContent = fullTitle;
+      document.getElementById("scaleFormula").textContent = `Steps: ${scaleDef.steps}`;
+
+      const row = document.getElementById("scaleNotesRow");
+      row.innerHTML = "";
+      notes.forEach((n) => {
+        const chip = document.createElement("div");
+        chip.className = "note-chip" + (n.isRoot ? " is-root" : "");
+        chip.innerHTML = `
+          <span class="degree-tag">${n.degree}</span>
+          <span class="note-name">${n.name}</span>
+        `;
+        row.appendChild(chip);
+      });
+    }
+
+    function renderFretboard(notes, chords) {
+      const fb = document.getElementById("fretboard");
+      fb.innerHTML = "";
+
+      const scaleSet = new Set(notes.map((n) => n.semitone));
+      const activeChord = state.selectedChordRow !== null ? chords[state.selectedChordRow] : null;
+
+      // Update inspection banner & legend
+      const inspectLabel = document.getElementById("triadInspectLabel");
+      const triadLegend = document.getElementById("triadLegend");
+      const clearBtn = document.getElementById("clearTriadBtn");
+
+      if (activeChord) {
+        inspectLabel.textContent = `— Highlighting ${activeChord.chordName} (${activeChord.triadNotes.join(" - ")})`;
+        triadLegend.style.display = "inline-flex";
+        clearBtn.style.display = "inline-block";
+      } else {
+        inspectLabel.textContent = "";
+        triadLegend.style.display = "none";
+        clearBtn.style.display = "none";
+      }
+
+      // Render 6 strings
+      STRING_TUNING.forEach((str) => {
+        const row = document.createElement("div");
+        row.className = "fb-row";
+        row.style.setProperty("--string-gauge", str.gauge);
+
+        for (let fret = 0; fret <= 12; fret++) {
+          const cell = document.createElement("div");
+          cell.className = "fb-cell" + (fret === 0 ? " nut-cell" : "");
+
+          const semitone = (str.semitone + fret) % 12;
+          if (scaleSet.has(semitone)) {
+            const noteDot = document.createElement("div");
+            noteDot.className = "fb-note";
+            noteDot.textContent = getNoteName(semitone);
+
+            if (activeChord) {
+              if (semitone === activeChord.rootSemitone) {
+                noteDot.classList.add("is-triad-root");
+              } else if (activeChord.triadSemitones.has(semitone)) {
+                noteDot.classList.add("is-triad-tone");
+              } else {
+                noteDot.classList.add("is-scale", "dimmed");
+              }
+            } else {
+              if (semitone === state.rootIndex) {
+                noteDot.classList.add("is-root");
+              } else {
+                noteDot.classList.add("is-scale");
+              }
+            }
+
+            cell.appendChild(noteDot);
+          }
+          row.appendChild(cell);
+        }
+        fb.appendChild(row);
+      });
+
+      // Fret numbers footer (0 to 12)
+      const numRow = document.createElement("div");
+      numRow.className = "fb-fret-numbers";
+      for (let fret = 0; fret <= 12; fret++) {
+        const span = document.createElement("span");
+        span.textContent = fret === 0 ? "Open" : fret;
+        if (INLAY_FRETS.has(fret)) span.classList.add("inlay");
+        numRow.appendChild(span);
+      }
+      fb.appendChild(numRow);
+    }
+
+    function renderChordTable(chords) {
+      const tbody = document.getElementById("chordTableBody");
+      tbody.innerHTML = "";
+
+      chords.forEach((chord, idx) => {
+        const tr = document.createElement("tr");
+        if (state.selectedChordRow === idx) tr.classList.add("selected-row");
+
+        tr.innerHTML = `
+          <td class="roman-cell">${chord.roman}</td>
+          <td style="font-weight:700;">${chord.rootName}</td>
+          <td class="triad-notes-cell">${chord.triadNotes.join(" – ")}</td>
+          <td class="chord-name-cell">${chord.chordName}</td>
+          <td><span class="badge ${chord.badgeClass}">${chord.quality}</span></td>
+          <td class="power-chord-cell">${chord.powerChord}</td>
+        `;
+
+        tr.addEventListener("click", () => {
+          state.selectedChordRow = state.selectedChordRow === idx ? null : idx;
+          renderAll();
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderProgressions(scaleDef, chords) {
+      const grid = document.getElementById("progressionsGrid");
+      grid.innerHTML = "";
+
+      scaleDef.progressions.forEach((prog) => {
+        const validIndices = prog.indices.filter((i) => i < chords.length);
+        const romanStr = validIndices.map((i) => chords[i].roman).join(" – ");
+        const chordStr = validIndices.map((i) => chords[i].chordName).join(" – ");
+
+        const card = document.createElement("div");
+        card.className = "prog-card";
+        card.innerHTML = `
+          <div class="prog-label">${prog.label}</div>
+          <div class="prog-roman">${romanStr}</div>
+          <div class="prog-chords">${chordStr}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      const { scaleDef, notes, chords } = buildScaleData();
+      renderControls();
+      renderScaleReadout(scaleDef, notes);
+      renderFretboard(notes, chords);
+      renderChordTable(chords);
+      renderProgressions(scaleDef, chords);
+    }
+
+    /* ==========================================================================
+       EVENT LISTENERS & INITIALIZATION
+       ========================================================================== */
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      parseSearchQuery(e.target.value);
+    });
+
+    document.getElementById("btnSharps").addEventListener("click", () => {
+      state.useFlats = false;
+      syncSearchPlaceholder();
+      renderAll();
+    });
+
+    document.getElementById("btnFlats").addEventListener("click", () => {
+      state.useFlats = true;
+      syncSearchPlaceholder();
+      renderAll();
+    });
+
+    document.getElementById("clearTriadBtn").addEventListener("click", () => {
+      state.selectedChordRow = null;
+      renderAll();
+    });
+
+    // Boot into A Natural Minor on load
+    syncSearchPlaceholder();
+    renderAll();
+  </script>
+</body>
+</html>
