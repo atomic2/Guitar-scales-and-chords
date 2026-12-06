@@ -305,11 +305,25 @@
       flex-direction: column;
       align-items: center;
       gap: 0.2rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .note-chip:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
     }
 
     .note-chip.is-root {
       border-color: var(--accent-root);
       background: var(--accent-root-bg);
+    }
+
+    .note-chip.is-selected {
+      border-color: var(--accent-triad);
+      background: rgba(168, 85, 247, 0.2);
+      box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.35);
     }
 
     .note-chip .degree-tag {
@@ -331,6 +345,16 @@
 
     .note-chip.is-root .note-name {
       color: var(--accent-root);
+    }
+
+    .note-chip .chord-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .note-chip.is-selected .chord-tag {
+      color: #e9d5ff;
     }
 
     /* ==========================================================================
@@ -718,7 +742,7 @@
     <section class="card" aria-label="Chords and Triads">
       <div class="table-header-bar">
         <h2>Built-In Triads &amp; Chords</h2>
-        <span class="table-sub">Click any row to isolate that triad's notes on the fretboard</span>
+        <span class="table-sub">Click any row or degree square above to isolate that triad's notes on the fretboard</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -920,7 +944,7 @@
       rootIndex: 9,              // Default: A (9)
       scaleKey: "natural_minor", // Default: Natural Minor
       useFlats: false,
-      selectedChordRow: null     // Index of chord row clicked to highlight triad on fretboard
+      selectedChordRow: null     // Index of chord clicked to highlight triad on fretboard
     };
 
     /* ==========================================================================
@@ -1021,7 +1045,6 @@
       if (!(rootToken in NOTE_ALIASES)) return false;
 
       const newRoot = NOTE_ALIASES[rootToken];
-      const autoFlats = rootToken.endsWith("b") && rootToken !== "b";
 
       let matchedScaleKey = null;
       if (!remainder) {
@@ -1102,7 +1125,7 @@
       }
     }
 
-    function renderScaleReadout(scaleDef, notes) {
+    function renderScaleReadout(scaleDef, notes, chords) {
       const fullTitle = `${getNoteName(state.rootIndex)} ${scaleDef.name}`;
       document.getElementById("scaleTitle").textContent = fullTitle;
       document.getElementById("progKeyTitle").textContent = fullTitle;
@@ -1110,13 +1133,22 @@
 
       const row = document.getElementById("scaleNotesRow");
       row.innerHTML = "";
-      notes.forEach((n) => {
+      notes.forEach((n, idx) => {
+        const chord = chords[idx];
         const chip = document.createElement("div");
-        chip.className = "note-chip" + (n.isRoot ? " is-root" : "");
+        chip.className = "note-chip"
+          + (n.isRoot ? " is-root" : "")
+          + (state.selectedChordRow === idx ? " is-selected" : "");
+        chip.title = `Click to highlight ${chord.chordName} (${chord.triadNotes.join(" - ")})`;
         chip.innerHTML = `
-          <span class="degree-tag">${n.degree}</span>
+          <span class="degree-tag">${n.degree} · ${chord.roman}</span>
           <span class="note-name">${n.name}</span>
+          <span class="chord-tag">${chord.chordName}</span>
         `;
+        chip.addEventListener("click", () => {
+          state.selectedChordRow = state.selectedChordRow === idx ? null : idx;
+          renderAll();
+        });
         row.appendChild(chip);
       });
     }
@@ -1243,7 +1275,7 @@
     function renderAll() {
       const { scaleDef, notes, chords } = buildScaleData();
       renderControls();
-      renderScaleReadout(scaleDef, notes);
+      renderScaleReadout(scaleDef, notes, chords);
       renderFretboard(notes, chords);
       renderChordTable(chords);
       renderProgressions(scaleDef, chords);
